@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editoz Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Brand font: RF Dewi if self-hosted, else Outfit (premium geometric sans) */
+  :root{
+    --ink:#0A1A3F; --accent:#0B4DE0; --accent2:#1E9BFF; --gray:#5A6076;
+    --lime:#C2F73A; --lime-ink:#08142E;
+    --light:#EAF1FF; --bg:#05112E; --card:#0C1E45; --line:#16306b; --white:#fff;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'RF Dewi','Outfit','Segoe UI',system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--white);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  a{color:inherit;text-decoration:none}
+  .btn{display:inline-block;background:var(--lime);color:var(--lime-ink);font-weight:800;padding:16px 30px;border-radius:999px;font-size:1.05rem;transition:transform .15s,box-shadow .15s;box-shadow:0 8px 24px rgba(194,247,58,.4);cursor:pointer;border:none}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(194,247,58,.6)}
+  .btn.ghost{background:transparent;color:var(--white);box-shadow:none;border:1.5px solid rgba(255,255,255,.55)}
+  .btn.blue{background:var(--accent);color:#fff;box-shadow:0 8px 24px rgba(11,77,224,.35)}
+  .btn.sm{padding:11px 22px;font-size:.95rem}
+
+  /* NAV, floating pill over hero video */
+  nav{position:absolute;top:0;left:0;right:0;z-index:50;padding:18px 0}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;background:rgba(20,22,30,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:0 12px 0 26px}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.2rem;color:#fff;letter-spacing:-.01em}
+  .logo svg{height:30px;width:auto;display:block}
+  .logo .lt{font-weight:500;opacity:.92}
+  .navlinks{display:flex;gap:30px;color:#e6e9f2;font-size:.97rem;font-weight:500}
+  .navlinks a:hover{color:var(--lime)}
+  @media(max-width:880px){.navlinks{display:none}}
+
+  /* HERO, full-bleed background video, centered copy */
+  .hero{position:relative;overflow:hidden;color:#fff;text-align:center;padding:118px 0 84px}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,11,26,.72),rgba(5,11,26,.5) 42%,rgba(5,11,26,.82))}
+  .hero-content{position:relative;z-index:2;max-width:1040px;margin:0 auto}
+  .hero-eyebrow{font-weight:700;font-size:1.06rem;margin-bottom:20px;color:#fff}
+  .hero h1{font-size:4.8rem;line-height:1.04;font-weight:700;letter-spacing:-.03em;margin-bottom:26px}
+  .hero .sub{font-size:1.25rem;font-weight:600;color:#eef1f8;max-width:720px;margin:0 auto;line-height:1.5}
+  .dots{margin-top:22px;display:flex;gap:9px;justify-content:center}
+  .dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.4)}
+  .dot.active{background:#fff}
+  @media(max-width:880px){.hero h1{font-size:2.6rem}.hero{padding:140px 0 80px}.hero .sub{font-size:1.1rem}}
+
+  /* SECTION PRIMITIVES */
+  section{padding:54px 0}
+  .center{text-align:center}
+  h2.sec{font-size:2.5rem;font-weight:700;letter-spacing:-.025em;line-height:1.12;max-width:840px;margin:0 auto 14px}
+  @media(max-width:880px){h2.sec{font-size:1.8rem}}
+  .lede{color:var(--gray);max-width:680px;margin:0 auto;font-size:1.12rem}
+  .kicker{color:var(--accent2);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;margin-bottom:14px;text-align:center}
+  .lightbg{background:var(--light)}
+  .dark{background:var(--bg);color:#fff}
+  .dark h2.sec{color:#fff}
+  .dark .lede{color:#c3cee8}
+
+  /* SECTION VIDEO STRIP */
+  .sectionvid{display:block;width:100%;max-width:1080px;margin:16px auto 0}
+
+  /* TESTIMONIAL CARDS */
+  .tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:34px;align-items:start}
+  @media(max-width:760px){.tgrid{grid-template-columns:1fr}}
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;text-align:left;display:flex;flex-direction:column}
+  .tcard q{display:block;font-weight:700;font-size:1.22rem;color:var(--lime);margin-bottom:14px;quotes:none;line-height:1.22}
+  .tcard p{color:#c3cee8;font-size:.95rem;line-height:1.55;margin-bottom:22px}
+  .tcard .who{display:flex;align-items:center;gap:12px;margin-top:auto}
+  .tcard .who .av{width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#13306e,#1e9bff);flex:none;overflow:hidden}
+  .tcard .who .av img{width:100%;height:100%;object-fit:cover}
+  .tcard .who .nm{font-weight:700;color:#fff;font-size:.96rem;line-height:1.2}
+  .tcard .who .hd{color:#9fb0d4;font-size:.84rem}
+
+  /* LOGO MARQUEE */
+  .proofline{text-align:center;color:#cfd8ec;font-weight:700;font-size:1.02rem;margin-top:10px}
+  .logos{position:relative;margin-top:30px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+  .logos-track{display:flex;align-items:center;gap:72px;width:max-content;animation:logoscroll 40s linear infinite}
+  .logos:hover .logos-track{animation-play-state:paused}
+  @keyframes logoscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .brand{font-size:1.7rem;font-weight:800;color:#cdd6ea;opacity:.6;white-space:nowrap}
+  .brand img{height:40px;width:auto;display:block;filter:brightness(0) invert(1);opacity:.8}
+
+  /* BOOKING WIDGET (mockup) */
+  .bk{max-width:920px;margin:34px auto 0;background:#fff;border-radius:20px;padding:34px 38px;text-align:left;color:#1a1f33;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+  .bk-logo{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#eaf1ff;margin-bottom:16px}
+  .bk-logo svg{width:34px;height:auto}
+  .bk-label{color:#6b7280;font-size:.82rem;font-weight:600}
+  .bk-title{font-size:1.4rem;font-weight:700;margin:2px 0 18px;color:#1a1f33}
+  .bk-meta{border:1px solid #e6e8ee;border-radius:14px;padding:18px 20px;display:grid;gap:11px;margin-bottom:24px}
+  .bk-meta div{display:flex;gap:11px;align-items:flex-start;color:#3a4254;font-size:.94rem;line-height:1.45}
+  .bk-meta .ic{color:#9aa3b2;flex:none;width:18px;text-align:center}
+  .bk-sel{font-weight:700;font-size:1.06rem;margin-bottom:16px;color:#1a1f33}
+  .bk-grid{display:grid;grid-template-columns:1fr 248px;gap:30px;align-items:start}
+  @media(max-width:720px){.bk{padding:24px}.bk-grid{grid-template-columns:1fr}}
+  .cal-head{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:14px;font-weight:700;color:#1a1f33}
+  .cal-head button{border:none;background:none;color:var(--accent);font-size:1.15rem;cursor:pointer;width:32px;height:32px;border-radius:50%;line-height:1}
+  .cal-head button:hover{background:#eaf1ff}
+  .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-bottom:4px}
+  .cal-dow span{color:#9aa3b2;font-size:.76rem;font-weight:600;padding:6px 0}
+  .cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+  .cal-days button{aspect-ratio:1;border:none;background:none;border-radius:50%;font-size:.9rem;color:#b6bccb;cursor:default;padding:0}
+  .cal-days button.avail{background:#eaf1ff;color:var(--accent);font-weight:700;cursor:pointer}
+  .cal-days button.avail:hover{background:#d9e6ff}
+  .cal-days button.sel{background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+  .cal-slots{display:flex;flex-direction:column;gap:12px}
+  .cal-slots .slot{border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:14px;text-align:center;font-weight:700;cursor:pointer;background:#fff;font-size:.95rem}
+  .cal-slots .slot:hover{background:#eaf1ff}
+  .bk-tz{margin-top:24px}
+  .bk-tz .lbl{font-weight:700;font-size:.82rem;margin-bottom:8px;color:#1a1f33}
+  .bk-tz .tzsel{border:1px solid #e6e8ee;border-radius:10px;padding:12px 14px;color:#3a4254;font-size:.9rem;display:flex;align-items:center;gap:8px;max-width:340px}
+  .bk-tz .tzsel .caret{margin-left:auto;color:#9aa3b2}
+
+  /* CASE STUDIES */
+  .cs{margin-top:46px}
+  .cs-name{font-size:2rem;font-weight:700;color:var(--lime);text-align:center;line-height:1.1}
+  .cs-role{color:#aab4cc;text-align:center;margin:6px 0 24px;font-size:.98rem}
+  .cs-row{display:grid;grid-template-columns:1fr 300px 1fr;gap:26px;align-items:center}
+  @media(max-width:880px){.cs-row{grid-template-columns:1fr;gap:18px}}
+  .cs-col{display:grid;gap:18px;align-content:center}
+  .cs-card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:20px 22px;text-align:left}
+  .cs-card h4{font-size:1.04rem;margin-bottom:6px;color:#fff}
+  .cs-card p{color:#aab4cc;font-size:.91rem;line-height:1.45}
+  .cs-photo{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:300px}
+  .cs-photo .splash{position:absolute;bottom:0;width:240px;height:280px;background:var(--lime);opacity:.85;border-radius:48% 52% 46% 54% / 38% 42% 58% 62%}
+  .cs-photo .ph{position:relative;width:236px;height:300px;border-radius:14px;background:linear-gradient(160deg,#13306e,#0a1c45);display:flex;align-items:flex-end;justify-content:center;color:#9fb0d4;font-size:.72rem;font-weight:700;letter-spacing:.06em;padding-bottom:12px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  .cs-photo .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+
+  /* CASE STUDY CARD VARIANTS */
+  .cs.v-lime .cs-card{background:var(--lime);border-color:transparent}
+  .cs.v-lime .cs-card h4{color:var(--lime-ink)}
+  .cs.v-lime .cs-card p{color:#1c3a20}
+  .cs.v-white .cs-card{background:#fff;border-color:transparent}
+  .cs.v-white .cs-card h4{color:#1a1f33}
+  .cs.v-white .cs-card p{color:#56607a}
+
+  /* PRICING PLANS */
+  .opshours{font-weight:700;color:#fff;margin-top:16px;font-size:.95rem}
+  .plans{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:860px;margin:54px auto 0;text-align:left}
+  @media(max-width:760px){.plans{grid-template-columns:1fr}}
+  .plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:36px 32px;display:flex;flex-direction:column}
+  .plan.feat{border:2px solid var(--lime);box-shadow:0 22px 64px rgba(194,247,58,.14)}
+  .plan .ptag{position:absolute;top:-13px;left:32px;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px}
+  .plan h3{font-size:1.5rem;font-weight:700;color:#fff}
+  .plan .price{margin:14px 0 2px}
+  .plan .price b{font-size:2.7rem;font-weight:800;color:#fff;line-height:1}
+  .plan .price span{color:#9fb0d4;font-size:.92rem;margin-left:6px}
+  .plan .pbill{color:#9fb0d4;font-size:.9rem}
+  .plan .pdesc{color:#aab4cc;font-size:.95rem;margin:16px 0 18px;line-height:1.55}
+  .plan hr{border:none;border-top:1px solid var(--line);margin:0 0 18px}
+  .plan ul{list-style:none;display:grid;gap:12px;margin-bottom:28px}
+  .plan li{display:flex;gap:10px;color:#dfe6f4;font-size:.95rem;line-height:1.4}
+  .plan li:before{content:"\2713";color:var(--lime);font-weight:800;flex:none}
+  .plan .btn{margin-top:auto;text-align:center;width:100%}
+  .pfine{color:#7e8fb8;font-size:.82rem;max-width:760px;margin:22px auto 0}
+
+  /* TOOLS + BOTTLENECK */
+  .toolwall{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:30px}
+  .tool{width:62px;height:62px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;box-shadow:0 8px 20px rgba(0,0,0,.3);overflow:hidden}
+  .tool img{width:100%;height:100%;object-fit:contain;border-radius:15px}
+  .bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:900px;margin:34px auto 0}
+  @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
+  .bcard{background:var(--card);border:1px solid rgba(194,247,58,.35);border-radius:18px;padding:26px 26px;text-align:center}
+  .bcard h4{color:var(--lime);font-size:1.22rem;margin-bottom:10px}
+  .bcard p{color:#c3cee8;font-size:.96rem;line-height:1.5}
+
+  /* FOOTER */
+  footer{background:#040B1C;color:#9fb0d4;padding:66px 0 0}
+  .foot-top{display:grid;grid-template-columns:1.2fr 1fr auto;gap:44px;align-items:start}
+  @media(max-width:880px){.foot-top{grid-template-columns:1fr;gap:34px;text-align:center}.foot-top .socials{flex-direction:row;justify-content:center}}
+  .foot-nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:26px;color:#cfd8ec;font-weight:500}
+  .foot-nav a:hover{color:var(--lime)}
+  .disc h4{color:#fff;font-size:1.5rem;font-weight:700;text-align:center;margin-bottom:8px}
+  .disc label{display:block;text-align:center;color:#cfd8ec;font-size:.84rem;margin:12px 0 6px}
+  .disc input{width:100%;max-width:440px;margin:0 auto;display:block;padding:14px 16px;border-radius:8px;border:none;background:#fff;color:#1a1f33;font-size:.95rem}
+  .disc .sbwrap{text-align:center;margin-top:18px}
+  .socials{display:flex;flex-direction:column;gap:14px}
+  .socials a{width:42px;height:42px;border-radius:50%;background:#0d1b3a;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#cfe;font-weight:700;font-size:.78rem}
+  .socials a:hover{background:var(--lime);color:var(--lime-ink)}
+  .ftmarquee{overflow:hidden;white-space:nowrap;margin:56px 0 32px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .ftmarquee div{display:inline-block;animation:logoscroll 34s linear infinite;font-weight:800;font-size:1.45rem;color:#fff;letter-spacing:.02em}
+  .ftmarquee b{color:var(--lime);margin:0 20px}
+  .foot-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;border-top:1px solid var(--line);padding:22px 0 32px;font-size:.9rem;color:#9fb0d4}
+  .foot-bottom a:hover{color:var(--lime)}
+
+  /* PRICING HERO (single-offer) */
+  .pricehero{max-width:1000px;margin:40px auto 0;display:grid;grid-template-columns:0.95fr 1.05fr;border-radius:26px;overflow:hidden;border:1px solid var(--line);text-align:left;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+  @media(max-width:820px){.pricehero{grid-template-columns:1fr}}
+  .ph-left{padding:48px 44px;background:radial-gradient(520px 280px at 8% 0%,rgba(194,247,58,.15),transparent),linear-gradient(160deg,#0e2a66,#0a1838);display:flex;flex-direction:column;justify-content:center}
+  .ph-amt{font-size:4.4rem;font-weight:800;color:#fff;line-height:.95;letter-spacing:-.02em}
+  .ph-amt span{font-size:1.2rem;font-weight:600;color:#aebbd8;margin-left:6px}
+  .ph-pack{display:inline-block;align-self:flex-start;margin-top:18px;background:var(--lime);color:var(--lime-ink);font-weight:800;font-size:.95rem;padding:9px 16px;border-radius:999px}
+  .ph-sub{color:#c3cee8;margin-top:16px;font-size:.98rem;line-height:1.5}
+  .ph-cta{margin-top:26px}
+  .ph-guarantee{color:#9fb0d4;font-size:.85rem;margin-top:14px}
+  .ph-right{padding:44px;background:var(--card)}
+  .ph-right h4{color:#fff;font-size:1.05rem;margin-bottom:18px;font-weight:700}
+  .ph-feats{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:13px 22px}
+  @media(max-width:520px){.ph-feats{grid-template-columns:1fr}}
+  .ph-feats li{display:flex;gap:9px;color:#dfe6f4;font-size:.93rem;line-height:1.35}
+  .ph-feats li:before{content:"\2713";color:var(--lime);font-weight:800;flex:none}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo">
+      <svg viewBox="0 0 78 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Editoz Club">
+        <path d="M3 12 C 16 1, 30 1, 43 12 C 56 23, 70 23, 75 16" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M3 23 C 16 12, 30 12, 43 23 C 56 34, 70 34, 75 27" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M3 34 C 16 23, 30 23, 43 34 C 56 45, 70 45, 75 38" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+      <span>Editoz<span class="lt"> Club</span></span>
+    </a>
+    <div class="navlinks">
+      <a href="#home">Home</a>
+      <a href="#work">Our Work</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <a href="#book" class="btn sm">Book Now</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="home">
+  <video class="hero-bg" autoplay muted loop playsinline poster="">
+    <source src="hero.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="wrap hero-content">
+    <p class="hero-eyebrow">The video editing secret your competition won't tell you.</p>
+    <h1>Remove Your<br>Video Editing Bottleneck</h1>
+    <p class="sub">Scale your content with pro edits and zero stress.<br>Just $100 per edit, 10-video minimum, backed by a 15-day money-back guarantee.</p>
+    <div class="dots"><span class="dot active"></span></div>
+  </div>
+</header>
+
+<!-- ============ NEVER WORRY (video) ============ -->
+<section class="dark">
+  <div class="wrap center">
+    <p class="kicker">Next-day delivery</p>
+    <h2 class="sec">You will never have to worry about video editing again!</h2>
+    <p class="lede">With next-day delivery, content creators, marketing agencies and founders scale their business by reducing the time and money they spend on video editing.</p>
+    <video class="sectionvid" autoplay muted loop playsinline>
+      <source src="section-2.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<!-- ============ OUTPUT OF A TEAM + TESTIMONIALS ============ -->
+<section class="dark">
+  <div class="wrap center">
+    <h2 class="sec">The output of a team,<br>at the cost of a subscription</h2>
+    <p class="lede">Scale your content volume immediately without draining your budget on salaries or benefits. You get a pre-trained, professional editing team that plugs directly into your workflow, so you can focus on growing your business, not managing staff.</p>
+    <div class="tgrid">
+
+      <div class="tcard">
+        <q>"Rapid growth and engagement on all platforms"</q>
+        <p>"I'm on a hit TV show (Shark Tank) and have a strong following across my socials, but growth had started to taper off. After working with Chali, I saw an almost immediate impact, not just in engagement but in growth across all platforms. What I appreciate most about their team is their vision. They don't just post content for the sake of it, there's a strategy aligned with the client's brand. Plus, they're incredibly organised, detailed, and fun to work with. Highly recommend!"</p>
+        <div class="who"><div class="av"><img src="client-herjavec.png" alt="Robert Herjavec" onerror="this.remove()"></div><div><div class="nm">Robert Herjavec</div><div class="hd">@Shark Tank</div></div></div>
+      </div>
+
+      <div class="tcard">
+        <q>"They consistently produce content that goes viral"</q>
+        <p>"I receive daily inquiries about the creators behind my content. Editoz Club were instrumental in increasing my YouTube subscribers to 300k in just a few months. They can pump out heaps of content and understand exactly how to make things viral."</p>
+        <div class="who"><div class="av"><img src="client-davie.png" alt="Davie Fogarty" onerror="this.remove()"></div><div><div class="nm">Davie Fogarty</div><div class="hd">@Shark Tank</div></div></div>
+      </div>
+
+      <div class="tcard">
+        <q>"Fast and responsive with revisions and feedback"</q>
+        <p>"Super happy with Chali and his team! They are prompt with revisions, take on feedback seamlessly and make the whole process of creating content a breeze!"</p>
+        <div class="who"><div class="av"><img src="client-janelu.png" alt="Jane Lu" onerror="this.remove()"></div><div><div class="nm">Jane Lu</div><div class="hd">@Shark Tank</div></div></div>
+      </div>
+
+      <div class="tcard">
+        <q>"Nothing is ever too much trouble for Editoz Club"</q>
+        <p>"When it comes to personal branding services, I always work with Chali and his team at Editoz Club. I've found them to be professional, understanding, and highly responsive. They always listen to my feedback and integrate it into the work. That can-do attitude runs through the entire team at Editoz Club. As a result, you get a professionally made, high-quality product that is on budget and delivered on time, whether it's for social media, a website, or support with keynote presentations. Nothing is ever too much trouble for Chali and his team at Editoz Club."</p>
+        <div class="who"><div class="av"><img src="client-maxine.png" alt="Maxine Horne" onerror="this.remove()"></div><div><div class="nm">Maxine Horne</div><div class="hd">@Shark Tank</div></div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTED. TRUSTED. LOVED. (logo marquee) ============ -->
+<section class="dark">
+  <div class="wrap center">
+    <h2 class="sec">Tested. Trusted. Loved.</h2>
+    <p class="proofline">Trusted by top creators and brands worldwide</p>
+  </div>
+  <div class="logos">
+    <div class="logos-track">
+      <span class="brand"><!-- <img src="logo-umi.png" alt="umi salon"> -->umi SALON</span>
+      <span class="brand"><!-- <img src="logo-threadlab.png" alt="ThreadLAB"> -->ThreadLAB</span>
+      <span class="brand"><!-- <img src="logo-kind.png" alt="KIND"> -->KIND</span>
+      <span class="brand"><!-- <img src="logo-oodie.png" alt="oodie"> -->oodie</span>
+      <span class="brand"><!-- <img src="logo-showpo.png" alt="Showpo"> -->Showpo.</span>
+      <span class="brand"><!-- <img src="logo-sharktank.png" alt="Shark Tank"> -->SharkTank</span>
+      <span class="brand"><!-- <img src="logo-herjavec.png" alt="Herjavec Entertainment"> -->HERJAVEC Entertainment.</span>
+      <span class="brand"><!-- <img src="logo-umi.png" alt="umi salon"> -->umi SALON</span>
+      <span class="brand"><!-- <img src="logo-threadlab.png" alt="ThreadLAB"> -->ThreadLAB</span>
+      <span class="brand"><!-- <img src="logo-kind.png" alt="KIND"> -->KIND</span>
+      <span class="brand"><!-- <img src="logo-oodie.png" alt="oodie"> -->oodie</span>
+      <span class="brand"><!-- <img src="logo-showpo.png" alt="Showpo"> -->Showpo.</span>
+      <span class="brand"><!-- <img src="logo-sharktank.png" alt="Shark Tank"> -->SharkTank</span>
+      <span class="brand"><!-- <img src="logo-herjavec.png" alt="Herjavec Entertainment"> -->HERJAVEC Entertainment.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHOWCASE VIDEO STRIP ============ -->
+<section class="dark">
+  <div class="wrap center">
+    <video class="sectionvid" autoplay muted loop playsinline>
+      <source src="showcase-1.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<!-- ============ PUMP OUT CONTENT ============ -->
+<section class="dark center">
+  <div class="wrap">
+    <h2 class="sec">Pump Out More Content Without<br>Adding a Single Salary</h2>
+    <p class="lede" style="max-width:780px">Skip the hiring process, the endless onboarding, and the awkward &#8220;Hey, just checking in&#8221; texts to flaky freelancers. With Editoz Club, you get a fully managed editing team that knows your brand, delivers fast, and doesn&#8217;t ghost you mid-project. No Upwork roulette. No Fiverr regrets. Just reliable, professional editors on tap, ready to scale with you.</p>
+  </div>
+</section>
+
+<!-- ============ WARNING / BOOKING ============ -->
+<section class="dark center" id="book" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec" style="color:var(--lime)">Warning: This Call May Cause<br>Sudden Free Time</h2>
+    <p class="lede">You&#8217;re 15 minutes away from putting your post-production on autopilot. Let&#8217;s chat about your goals and how we can get you back to creating, or just napping.</p>
+    <p style="margin-top:26px"><a href="#book" class="btn">Book Now</a></p>
+    <div class="bk">
+      <div class="bk-logo"><svg viewBox="0 0 78 46" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12 C 16 1, 30 1, 43 12 C 56 23, 70 23, 75 16" stroke="#0B4DE0" stroke-width="5" stroke-linecap="round"/><path d="M3 23 C 16 12, 30 12, 43 23 C 56 34, 70 34, 75 27" stroke="#0B4DE0" stroke-width="5" stroke-linecap="round"/><path d="M3 34 C 16 23, 30 23, 43 34 C 56 45, 70 45, 75 38" stroke="#0B4DE0" stroke-width="5" stroke-linecap="round"/></svg></div>
+      <div class="bk-label">Sales</div>
+      <div class="bk-title">Editoz Club Demo</div>
+      <div class="bk-meta">
+        <div><span class="ic">&#128339;</span> 30 min</div>
+        <div><span class="ic">&#128197;</span> Mon, Jun 8, 2026</div>
+        <div><span class="ic">&#127760;</span> Asia/Colombo (GMT+5:30)</div>
+        <div><span class="ic">&#9776;</span> Join us on a Google Meet video call where we&#8217;ll answer all your questions about Editoz Club and take a tour through Not-having-to-edit-your-own-videos-land!</div>
+      </div>
+      <div class="bk-sel">Select Date &amp; Time</div>
+      <div class="bk-grid">
+        <div class="cal">
+          <div class="cal-head"><button>&#8249;</button><span>June 2026</span><button>&#8250;</button></div>
+          <div class="cal-dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal-days"><button></button><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button class="sel">8</button><button class="avail">9</button><button class="avail">10</button><button class="avail">11</button><button class="avail">12</button><button class="avail">13</button><button>14</button><button class="avail">15</button><button class="avail">16</button><button class="avail">17</button><button class="avail">18</button><button class="avail">19</button><button class="avail">20</button><button>21</button><button>22</button><button>23</button><button>24</button><button>25</button><button>26</button><button>27</button><button>28</button><button>29</button><button>30</button></div>
+        </div>
+        <div class="cal-slots">
+          <div class="slot">08:30 PM</div>
+          <div class="slot">10:00 PM</div>
+          <div class="slot">10:30 PM</div>
+          <div class="slot">11:30 PM</div>
+        </div>
+      </div>
+      <div class="bk-tz">
+        <div class="lbl">Time zone</div>
+        <div class="tzsel"><span>&#127760;</span> GMT+05:30 Asia/Colombo (GMT+5:30) <span class="caret">&#9662;</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CASE STUDIES ============ -->
+<section class="dark" id="work">
+  <div class="wrap">
+    <h2 class="sec center">Your competitors aren&#8217;t doing it all themselves. Check out how our clients work smarter <span style="color:var(--lime)">(and grow faster).</span></h2>
+    
+    <div class="cs">
+      <div class="cs-name">Daniel Trkujla</div>
+      <div class="cs-role">Founder of @ThreadLabs</div>
+      <div class="cs-row">
+        <div class="cs-col"><div class="cs-card"><h4>The Editing Bottleneck, Eliminated</h4><p>Post-production fully handled without hiring or overhead.</p></div><div class="cs-card"><h4>1,100 Videos Delivered</h4><p>High-volume editing across formats, from start to finish.</p></div></div>
+        <div class="cs-photo"><div class="splash"></div><div class="ph"><img src="client-daniel.png" alt="Chad Morgan" onerror="this.remove()">VIDEO</div></div>
+        <div class="cs-col"><div class="cs-card"><h4>450 Hours Reclaimed</h4><p>Editing off his plate. Time back into growth.</p></div><div class="cs-card"><h4>$80,000 Saved on Editing</h4><p>Top-tier output without the cost of freelancers or in-house teams.</p></div></div>
+      </div>
+    </div>
+    <div class="cs v-lime">
+      <div class="cs-name">Kaushi Gunasekara</div>
+      <div class="cs-role">CEO @mortgagepremiers</div>
+      <div class="cs-row">
+        <div class="cs-col"><div class="cs-card"><h4>2.4M+ Views Powered by Us</h4><p>Every edit optimized for impact, engagement, and brand growth.</p></div><div class="cs-card"><h4>300+ Videos Delivered</h4><p>From vlogs to reels, we kept content flowing.</p></div></div>
+        <div class="cs-photo"><div class="splash"></div><div class="ph"><img src="client-kaushi.png" alt="Chase Eatmon" onerror="this.remove()">VIDEO</div></div>
+        <div class="cs-col"><div class="cs-card"><h4>Effortless Consistency</h4><p>Every video polished to match his signature style.</p></div><div class="cs-card"><h4>$65K Saved on Editing</h4><p>We handled every cut, transition, and tweak.</p></div></div>
+      </div>
+    </div>
+    <div class="cs v-white">
+      <div class="cs-name">Robert Herjavec</div>
+      <div class="cs-role">@Shark Tank</div>
+      <div class="cs-row">
+        <div class="cs-col"><div class="cs-card"><h4>Over 10 Months, Nonstop Output</h4><p>An average of 25 videos delivered per month, audience always engaged.</p></div><div class="cs-card"><h4>250+ Videos That Hook</h4><p>From reels to podcasts, built to stop the scroll.</p></div></div>
+        <div class="cs-photo"><div class="splash"></div><div class="ph"><img src="client-robert.png" alt="Ben Gleib" onerror="this.remove()">VIDEO</div></div>
+        <div class="cs-col"><div class="cs-card"><h4>$5,100+ Saved</h4><p>Top-tier edits every week, massive cost cut.</p></div><div class="cs-card"><h4>1 Click to Publish</h4><p>Edited, polished, ready to go. He just uploads.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLUG INTO THE SYSTEM (video grid) ============ -->
+<section class="dark center">
+  <div class="wrap">
+    <h2 class="sec">Plug Into the Video Editing <span style="color:var(--lime)">System</span><br>We Built for You</h2>
+    <div style="display:flex;flex-direction:column;gap:5px;color:#c3cee8;font-weight:700;font-size:1rem;margin-top:6px">
+      <span>80+ editors under contract.</span>
+      <span>500+ videos delivered daily.</span>
+      <span>Consistent teams.</span>
+      <span>Fast turnarounds.</span>
+      <span>Zero drama.</span>
+    </div>
+    <video class="sectionvid" autoplay muted loop playsinline>
+      <source src="showcase-grid.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="dark center" id="pricing">
+  <div class="wrap">
+    <h2 class="sec">Simple, Flat Pricing <span style="color:var(--lime)">that Moves at Your Speed.</span></h2>
+    <p class="lede">World-class editing at one honest rate. No contracts, no penalties, no guesswork. Buy a pack, send your footage, and scale up whenever you want.</p>
+    <div class="pricehero">
+      <div class="ph-left">
+        <div class="ph-amt">$100<span>/ video</span></div>
+        <div class="ph-pack">10-video pack &middot; $1,000</div>
+        <p class="ph-sub">One simple plan, everything included. Need more videos? Just grab another pack. 10-video minimum.</p>
+        <div class="ph-cta"><a href="#book" class="btn">Book Now</a></div>
+        <div class="ph-guarantee">Backed by a 15-day money-back guarantee.</div>
+      </div>
+      <div class="ph-right">
+        <h4>Everything included:</h4>
+        <ul class="ph-feats">
+          <li>Short-form or long-form</li>
+          <li>The same dedicated editor</li>
+          <li>A flat $100 a video, always</li>
+          <li>Your own post-production manager</li>
+          <li>Unlimited revisions</li>
+          <li>Priority queue</li>
+          <li>Next-day short-form*</li>
+          <li>Packs never expire</li>
+          <li>Unlimited short / long mix</li>
+          <li>No contracts, cancel anytime</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pfine">*Next-day applies to standard short-form on a rolling basis. Complex, animated, or After Effects edits take a little longer. Short-form means final edited video 90 seconds or less; long-form is anything above 90 seconds.</p>
+  </div>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section class="dark center">
+  <div class="wrap">
+    <h2 class="sec">We Work With the Same Tools You Trust</h2>
+    <!-- To use real logos: replace each .tool inner content with <img src="tool-NAME.png" alt=""> -->
+    <div class="toolwall">
+      <div class="tool" style="background:#fff;color:#1b1b1b">Pr</div>
+      <div class="tool" style="background:#23262e"><span style="position:relative;width:30px;height:28px;display:block"><span style="position:absolute;left:9px;top:0;width:11px;height:11px;border-radius:50%;background:#36c5f0"></span><span style="position:absolute;left:0;top:15px;width:11px;height:11px;border-radius:50%;background:#a3d83a"></span><span style="position:absolute;left:18px;top:15px;width:11px;height:11px;border-radius:50%;background:#f06a6a"></span></span></div>
+      <div class="tool" style="background:#fff;color:#1b1b1b">Ae</div>
+      <div class="tool" style="background:#fff"><svg viewBox="0 0 100 100" width="42" height="42"><polygon points="22,30 22,70 50,50" fill="#111"/><polygon points="78,30 78,70 50,50" fill="#111"/><polygon points="70,16 86,21 40,86 24,81" fill="#111"/></svg></div>
+      <div class="tool" style="background:#7CF03D"><svg viewBox="0 0 100 100" width="40" height="40"><path d="M62 20 L42 44 L60 44 L40 68 L56 68 L44 84" fill="none" stroke="#141414" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="92" r="5" fill="#141414"/></svg></div>
+      <div class="tool" style="background:#0a66ff"><svg viewBox="0 0 100 100" width="40" height="40"><rect x="24" y="26" width="46" height="9" rx="4.5" fill="#fff"/><rect x="24" y="43" width="15" height="9" rx="4.5" fill="#fff"/><rect x="45" y="43" width="33" height="9" rx="4.5" fill="#fff"/><rect x="24" y="60" width="30" height="9" rx="4.5" fill="#fff"/><rect x="60" y="60" width="18" height="9" rx="4.5" fill="#fff"/><rect x="24" y="77" width="44" height="9" rx="4.5" fill="#fff"/></svg></div>
+      <div class="tool" style="background:#0a1628;color:#4ea0ff">Lr</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY / BOTTLENECK ============ -->
+<section class="dark center">
+  <div class="wrap">
+    <h2 class="sec">Because video editing is your bottleneck, and we kill bottlenecks for a living.</h2>
+    <div class="bgrid">
+      <div class="bcard"><h4>Same crew, every video.</h4><p>You always work with the same editor + project manager, no rotating randos or re-explaining your brand every week.</p></div>
+      <div class="bcard"><h4>You get your time back.</h4><p>We do the cutting, tweaking, exporting, and polishing. You do&#8230; literally anything else.</p></div>
+      <div class="bcard"><h4>We train our editors in-house.</h4><p>No marketplace roulette. We hand-pick pros and train them the Editoz way: fast, clean, on-brand.</p></div>
+      <div class="bcard"><h4>Fastest delivery. Best quality.</h4><p>Next-day reels. Long-form in 2&#8211;3 days. Always polished. Always on-brand.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL VIDEO STRIP ============ -->
+<section class="dark center">
+  <div class="wrap">
+    <video class="sectionvid" autoplay muted loop playsinline>
+      <source src="showcase-final.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA + LOGO SLIDESHOW ============ -->
+<section class="dark">
+  <div class="logos">
+    <div class="logos-track">
+      <span class="brand">umi SALON</span>
+      <span class="brand">ThreadLAB</span>
+      <span class="brand">KIND</span>
+      <span class="brand">oodie</span>
+      <span class="brand">Showpo.</span>
+      <span class="brand">SharkTank</span>
+      <span class="brand">HERJAVEC Entertainment.</span>
+      <span class="brand">umi SALON</span>
+      <span class="brand">ThreadLAB</span>
+      <span class="brand">KIND</span>
+      <span class="brand">oodie</span>
+      <span class="brand">Showpo.</span>
+      <span class="brand">SharkTank</span>
+      <span class="brand">HERJAVEC Entertainment.</span>
+    </div>
+  </div>
+  <div class="wrap center" style="margin-top:46px">
+    <h2 class="sec">Never Chase a Freelance<br>Video Editor Again</h2>
+    <p class="lede">Get a dedicated partner who knows your brand inside and out. You simply upload footage, and we return polished, consistent videos that look and feel like <em>you</em>, saving you hours of management time every single week.</p>
+    <p style="margin-top:30px"><a href="#book" class="btn">Book Now</a></p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <a href="#" class="logo"><svg viewBox="0 0 78 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Editoz Club"><path d="M3 12 C 16 1, 30 1, 43 12 C 56 23, 70 23, 75 16" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M3 23 C 16 12, 30 12, 43 23 C 56 34, 70 34, 75 27" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M3 34 C 16 23, 30 23, 43 34 C 56 45, 70 45, 75 38" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg><span>Editoz<span class="lt"> Club</span></span></a>
+        <div class="foot-nav"><a href="#home">Home</a><a href="#work">Our Work</a><a href="#pricing">Pricing</a><a href="#book">Book Now</a></div>
+      </div>
+      <div class="disc">
+        <h4>Unlock a special discount!</h4>
+        <label>Name</label>
+        <input type="text" placeholder="">
+        <label>Email Address</label>
+        <input type="email" placeholder="">
+        <div class="sbwrap"><a href="#" class="btn sm">Submit</a></div>
+      </div>
+      <div class="socials"><a href="#">IG</a><a href="#">TT</a><a href="#">FB</a><a href="#">in</a></div>
+    </div>
+  </div>
+  <div class="ftmarquee"><div>STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> STOP SCROLLING <b>&#10022;</b> START EDITING <b>&#10022;</b> </div></div>
+  <div class="wrap">
+    <div class="foot-bottom">
+      <div style="display:flex;gap:22px;flex-wrap:wrap"><a href="#">Privacy Statement</a><a href="#">Terms &amp; Conditions</a><a href="#">DMCA</a></div>
+      <div>&#169; Editoz Club. Built in Australia, powered by caffeine.</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
